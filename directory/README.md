@@ -44,6 +44,17 @@ GitHub/GitLab PRs before every prompt, a band above the prompt, a `/wip` pane an
 a hard block on opening a PR or MR over the limit:
 https://github.com/devops01ua/anti-ai-fatigue
 
+## Privacy
+
+The plugin is one skill: text that tells Claude how to keep your limits. It has
+no code, contacts no service and collects nothing. To count your tickets and
+PRs, Claude uses the connectors and command lines you already set up, and those
+send data under their own terms.
+
+## Support
+
+Open an issue at https://github.com/devops01ua/anti-ai-fatigue/issues
+
 ## License
 
 MIT

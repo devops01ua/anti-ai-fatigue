@@ -1,5 +1,6 @@
 {
   "name": "anti-ai-fatigue",
+  "displayName": "Anti AI Fatigue",
   "version": "0.1.0",
   "description": "A Claude Code mod and skill against AI fatigue. Before every prompt it shows your Jira tickets and open GitHub PRs / GitLab MRs against the limits you set, blocks a new PR or MR over the limit, and adds a band and a /wip pane.",
   "author": {
@@ -112,5 +113,6 @@
       "description": "Absolute path. When set, the plugin is active only in sessions started under it. Empty means everywhere.",
       "default": ""
     }
-  }
+  },
+  "repository": "https://github.com/devops01ua/anti-ai-fatigue"
 }
