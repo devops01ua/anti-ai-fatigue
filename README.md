@@ -79,10 +79,13 @@ You set the options on install and can change them later in `/config`.
 The plugin reads credentials from the environment and does not store them:
 
 - Jira: `JIRA_EMAIL` and `JIRA_API_TOKEN` (an Atlassian API token).
-- GitHub: `GITHUB_TOKEN` or `GH_TOKEN`, else the token from `gh auth login`.
+- GitHub: `GITHUB_TOKEN` or `GH_TOKEN`, else the token from `gh auth login`. For
+  GitHub Enterprise Server: `GH_ENTERPRISE_TOKEN` or `GITHUB_ENTERPRISE_TOKEN`, else
+  `gh auth token --hostname <host>`. A github.com token is never sent to another host.
 - GitLab: `GITLAB_TOKEN` with the `read_api` scope.
 
-Read-only tokens are enough, because the plugin only reads.
+Read-only tokens are enough, because the plugin only reads. It sends tokens only
+over https, and the Jira site and GitHub API URL must use https.
 
 ## How it counts
 

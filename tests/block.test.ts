@@ -53,3 +53,29 @@ test('outside only_under the plugin stays out of the way', { options: { only_und
   const ran = await $.tool.call({ tool: 'Bash', command: 'gh pr create --fill' })
   expect((ran as { deny?: string }).deny).toBe(undefined)
 })
+
+test('a github.com token never goes to a GitHub Enterprise host', { options: { github_api: 'https://ghe.example.com/api/v3' } }, async ($, on) => {
+  const fetched: string[] = []
+  const ran: string[][] = []
+  on('session.start', (_: unknown, e: { cwd: string }) => ({ cwd: e.cwd }))
+  on('command.register', () => ({ value: { command: 'wip' } }))
+  on('env.get', (_: unknown, e: { name: string }) => ({ value: e.name === 'GITHUB_TOKEN' ? 'dotcom-token' : undefined }))
+  on('process.run', (_: unknown, e: { argv: readonly string[] }) => {
+    ran.push([...e.argv])
+    return { value: { exitCode: 1, stdout: '', stderr: '', isStdoutTruncated: false, isStderrTruncated: false } }
+  })
+  on('http.fetch', (_: unknown, e: { url: string }) => {
+    fetched.push(e.url)
+    return { value: { status: 200, ok: true, headers: {}, text: prsJson(9) } }
+  })
+  on('clock.every', () => ({ deny: 'no timers in tests' }))
+  on('clock.now', () => ({ value: Date.UTC(2026, 5, 1) }))
+  on('ui.toast', () => ({ value: undefined }))
+  on('tool.call', () => ({ result: {} }))
+
+  await $.session.start({ cwd: '/w', surface: 'terminal', isInteractive: true })
+  const res = await $.tool.call({ tool: 'Bash', command: 'gh pr create --fill' })
+  expect((res as { deny?: string }).deny).toBe(undefined)
+  expect(fetched.some(u => u.includes('ghe.example.com'))).toBe(false)
+  expect(ran.some(a => a.join(' ') === 'gh auth token --hostname ghe.example.com')).toBe(true)
+})

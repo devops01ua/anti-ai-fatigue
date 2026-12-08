@@ -58,7 +58,7 @@
     "github": {
       "type": "boolean",
       "title": "Count GitHub PRs",
-      "description": "Token from GITHUB_TOKEN or GH_TOKEN, else from `gh auth token`.",
+      "description": "github.com: GITHUB_TOKEN or GH_TOKEN, else `gh auth token`. Enterprise Server: GH_ENTERPRISE_TOKEN or GITHUB_ENTERPRISE_TOKEN, else `gh auth token --hostname <host>`.",
       "default": true
     },
     "github_api": {

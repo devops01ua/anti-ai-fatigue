@@ -117,3 +117,14 @@ test('base64 matches the standard alphabet and padding', async () => {
   expect(base64('abc')).toBe('YWJj')
   expect(base64('é')).toBe('w6k=')
 })
+
+test('tokens only go over https and to their own host', async () => {
+  expect(W.isHttps('https://acme.atlassian.net')).toBe(true)
+  expect(W.isHttps('http://acme.atlassian.net')).toBe(false)
+  expect(W.githubHost(W.parseConfig({}))).toBe('github.com')
+  expect(W.githubHost(W.parseConfig({ github_api: 'https://ghe.example.com/api/v3' }))).toBe('ghe.example.com')
+  expect(W.isHostName('gitlab.com')).toBe(true)
+  expect(W.isHostName('gitlab.example.com:8443')).toBe(true)
+  expect(W.isHostName('gitlab.com@evil.example')).toBe(false)
+  expect(W.isHostName('gitlab.com/x')).toBe(false)
+})

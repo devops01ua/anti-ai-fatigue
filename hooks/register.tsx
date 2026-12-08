@@ -39,11 +39,19 @@ export const base64 = (s: string): string => {
   return out
 }
 
-async function githubToken($: EngineInterface): Promise<string> {
-  const fromEnv = (await $.env.get('GITHUB_TOKEN')) || (await $.env.get('GH_TOKEN'))
+/**
+ * A token for the configured GitHub host only. github.com takes GITHUB_TOKEN or GH_TOKEN;
+ * an Enterprise Server host takes GH_ENTERPRISE_TOKEN or GITHUB_ENTERPRISE_TOKEN; both fall
+ * back to `gh auth token --hostname <host>`. A github.com token never goes to another host.
+ */
+async function githubToken($: EngineInterface, host: string): Promise<string> {
+  const fromEnv =
+    host === 'github.com'
+      ? (await $.env.get('GITHUB_TOKEN')) || (await $.env.get('GH_TOKEN'))
+      : (await $.env.get('GH_ENTERPRISE_TOKEN')) || (await $.env.get('GITHUB_ENTERPRISE_TOKEN'))
   if (fromEnv) return fromEnv
   try {
-    const ran = await $.process.run(['gh', 'auth', 'token'], { timeoutMs: 5000 })
+    const ran = await $.process.run(['gh', 'auth', 'token', '--hostname', host], { timeoutMs: 5000 })
     return ran.exitCode === 0 ? ran.stdout.trim() : ''
   } catch {
     return ''
@@ -75,6 +83,7 @@ const off = <T,>(name: SourceState['name'], detail?: string): Got<T> => ({ items
 
 async function fetchJira($: EngineInterface, c: W.Config): Promise<Got<Ticket>> {
   if (c.jiraSite === '') return off('jira')
+  if (!W.isHttps(c.jiraSite)) return { items: null, source: { name: 'jira', state: 'error', detail: 'Jira site must use https' } }
   const email = await $.env.get('JIRA_EMAIL')
   const token = await $.env.get('JIRA_API_TOKEN')
   if (!email || !token) return { items: null, source: { name: 'jira', state: 'error', detail: 'JIRA_EMAIL or JIRA_API_TOKEN not set' } }
@@ -86,9 +95,11 @@ async function fetchJira($: EngineInterface, c: W.Config): Promise<Got<Ticket>> 
 
 async function fetchGithub($: EngineInterface, c: W.Config): Promise<Got<Pr>> {
   if (!c.github) return off('github')
-  const token = await githubToken($)
+  if (!W.isHttps(c.githubApi)) return { items: null, source: { name: 'github', state: 'error', detail: 'GitHub API URL must use https' } }
+  const host = W.githubHost(c)
+  const token = await githubToken($, host)
   // No token and no gh login: GitHub is simply not used here, not an error.
-  if (!token) return off('github', 'no GITHUB_TOKEN and no gh login')
+  if (!token) return off('github', `no token and no gh login for ${host}`)
 
   return getJson(
     $,
@@ -101,6 +112,7 @@ async function fetchGithub($: EngineInterface, c: W.Config): Promise<Got<Pr>> {
 
 async function fetchGitlab($: EngineInterface, c: W.Config): Promise<Got<Pr>> {
   if (c.gitlabHost === '') return off('gitlab')
+  if (!W.isHostName(c.gitlabHost)) return { items: null, source: { name: 'gitlab', state: 'error', detail: 'GitLab host must be a plain host name' } }
   const token = await $.env.get('GITLAB_TOKEN')
   if (!token) return { items: null, source: { name: 'gitlab', state: 'error', detail: 'GITLAB_TOKEN not set' } }
 

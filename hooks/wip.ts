@@ -45,6 +45,18 @@ export const parseConfig = (o: Readonly<Record<string, unknown>>): Config => ({
   onlyUnder: noSlash(str(o.only_under, '')),
 })
 
+/** Whether a configured URL uses https; tokens are only ever sent over https. */
+export const isHttps = (url: string): boolean => /^https:\/\/[^/\s]+/i.test(url)
+
+/** A bare host name, optionally with a port: no scheme, path, user info or spaces. */
+export const isHostName = (h: string): boolean => /^[a-z0-9.-]+(:\d+)?$/i.test(h)
+
+/** The host of the GitHub API URL: api.github.com means github.com, anything else is GitHub Enterprise Server. */
+export const githubHost = (c: Config): string => {
+  const host = (c.githubApi.match(/^https?:\/\/([^/:\s]+)/i)?.[1] ?? '').toLowerCase()
+  return host === 'api.github.com' ? 'github.com' : host
+}
+
 export const isUnder = (cwd: string | undefined, root: string): boolean =>
   root === '' || (cwd !== undefined && (cwd === root || cwd.startsWith(root + '/')))
 
