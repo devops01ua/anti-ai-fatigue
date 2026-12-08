@@ -1,0 +1,89 @@
+{
+  "name": "anti-ai-fatigue",
+  "version": "0.1.0",
+  "description": "A Claude Code mod and skill against AI fatigue. Before every prompt it shows your Jira tickets and open GitHub PRs / GitLab MRs against the limits you set, blocks a new PR or MR over the limit, and adds a band and a /wip pane.",
+  "author": {
+    "name": "devops01ua"
+  },
+  "license": "MIT",
+  "keywords": [
+    "mod",
+    "wip",
+    "focus",
+    "pull-requests",
+    "merge-requests",
+    "jira",
+    "github",
+    "gitlab",
+    "limits"
+  ],
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "ticket_limit": {
+      "type": "number",
+      "title": "Active ticket limit",
+      "description": "Most tickets in an active or blocked status at once. Blocked tickets keep their slot.",
+      "default": 3
+    },
+    "pr_limit": {
+      "type": "number",
+      "title": "Open PR/MR limit",
+      "description": "Most of your open, non-draft PRs and MRs waiting for review, GitHub and GitLab together.",
+      "default": 5
+    },
+    "jira_site": {
+      "type": "string",
+      "title": "Jira site",
+      "description": "For example https://your-team.atlassian.net. Empty turns Jira off. Credentials come from JIRA_EMAIL and JIRA_API_TOKEN in the environment.",
+      "default": ""
+    },
+    "jira_active_statuses": {
+      "type": "string",
+      "title": "Active statuses",
+      "description": "Comma-separated Jira status names that count as active work.",
+      "default": "In Progress"
+    },
+    "jira_blocked_statuses": {
+      "type": "string",
+      "title": "Blocked statuses",
+      "description": "Comma-separated Jira status names for blocked work. They count toward the active limit.",
+      "default": "Blocked"
+    },
+    "jira_review_statuses": {
+      "type": "string",
+      "title": "Review statuses",
+      "description": "Comma-separated Jira status names for work in review. Shown with due dates, no limit.",
+      "default": "In Review, On Review, Code Review"
+    },
+    "github": {
+      "type": "boolean",
+      "title": "Count GitHub PRs",
+      "description": "Token from GITHUB_TOKEN or GH_TOKEN, else from `gh auth token`.",
+      "default": true
+    },
+    "github_api": {
+      "type": "string",
+      "title": "GitHub API URL",
+      "description": "https://api.github.com, or https://<host>/api/v3 for GitHub Enterprise Server.",
+      "default": "https://api.github.com"
+    },
+    "gitlab_host": {
+      "type": "string",
+      "title": "GitLab host",
+      "description": "For example gitlab.com. Empty turns GitLab off. Token from GITLAB_TOKEN in the environment.",
+      "default": ""
+    },
+    "ignore": {
+      "type": "string",
+      "title": "Paused PRs/MRs",
+      "description": "Comma-separated refs that do not count, such as owner/repo#12 or group/project!34.",
+      "default": ""
+    },
+    "only_under": {
+      "type": "string",
+      "title": "Only under this folder",
+      "description": "Absolute path. When set, the plugin is active only in sessions started under it. Empty means everywhere.",
+      "default": ""
+    }
+  }
+}

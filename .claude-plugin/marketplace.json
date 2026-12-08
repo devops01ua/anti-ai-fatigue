@@ -1,0 +1,17 @@
+{
+  "name": "anti-ai-fatigue",
+  "owner": {
+    "name": "devops01ua"
+  },
+  "metadata": {
+    "description": "A Claude Code mod that keeps your WIP and review limits while you work with AI agents."
+  },
+  "plugins": [
+    {
+      "name": "anti-ai-fatigue",
+      "source": "./",
+      "description": "A Claude Code mod and skill against AI fatigue. Before every prompt it shows your Jira tickets and open GitHub PRs / GitLab MRs against the limits you set, blocks a new PR or MR over the limit, and adds a band and a /wip pane.",
+      "category": "productivity"
+    }
+  ]
+}
