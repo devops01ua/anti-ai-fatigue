@@ -34,8 +34,21 @@
     "jira_site": {
       "type": "string",
       "title": "Jira site",
-      "description": "For example https://your-team.atlassian.net. Empty turns Jira off. Credentials come from JIRA_EMAIL and JIRA_API_TOKEN in the environment.",
+      "description": "For example https://your-team.atlassian.net. Empty turns Jira off.",
       "default": ""
+    },
+    "jira_email": {
+      "type": "string",
+      "title": "Jira email",
+      "description": "The Atlassian account email for the API token. Empty: read JIRA_EMAIL from the environment.",
+      "default": ""
+    },
+    "jira_api_token": {
+      "type": "string",
+      "title": "Jira API token",
+      "description": "Atlassian API token, sent only to the Jira site above. Empty: read JIRA_API_TOKEN from the environment.",
+      "default": "",
+      "sensitive": true
     },
     "jira_active_statuses": {
       "type": "string",
@@ -58,7 +71,7 @@
     "github": {
       "type": "boolean",
       "title": "Count GitHub PRs",
-      "description": "github.com: GITHUB_TOKEN or GH_TOKEN, else `gh auth token`. Enterprise Server: GH_ENTERPRISE_TOKEN or GITHUB_ENTERPRISE_TOKEN, else `gh auth token --hostname <host>`.",
+      "description": "Count your open GitHub pull requests.",
       "default": true
     },
     "github_api": {
@@ -67,11 +80,25 @@
       "description": "https://api.github.com, or https://<host>/api/v3 for GitHub Enterprise Server.",
       "default": "https://api.github.com"
     },
+    "github_token": {
+      "type": "string",
+      "title": "GitHub token",
+      "description": "Read-only token, sent only to the GitHub API URL above. Empty: GITHUB_TOKEN / GH_TOKEN (github.com) or GH_ENTERPRISE_TOKEN / GITHUB_ENTERPRISE_TOKEN (Enterprise Server), else gh auth token for that host.",
+      "default": "",
+      "sensitive": true
+    },
     "gitlab_host": {
       "type": "string",
       "title": "GitLab host",
-      "description": "For example gitlab.com. Empty turns GitLab off. Token from GITLAB_TOKEN in the environment.",
+      "description": "For example gitlab.com. Empty turns GitLab off.",
       "default": ""
+    },
+    "gitlab_token": {
+      "type": "string",
+      "title": "GitLab token",
+      "description": "Token with read_api, sent only to the GitLab host above. Empty: read GITLAB_TOKEN from the environment.",
+      "default": "",
+      "sensitive": true
     },
     "ignore": {
       "type": "string",

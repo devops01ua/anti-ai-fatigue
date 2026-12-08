@@ -1,0 +1,9 @@
+{
+  "name": "anti-ai-fatigue-lite",
+  "version": "0.1.0",
+  "description": "A skill against AI fatigue: before Claude starts a new ticket or opens a PR, it counts your open tickets and PRs/MRs against your WIP and review limits and asks \"replace or backlog?\" when you are at the limit.",
+  "author": { "name": "devops01ua" },
+  "license": "MIT",
+  "homepage": "https://github.com/devops01ua/anti-ai-fatigue",
+  "keywords": ["wip", "focus", "pull-requests", "merge-requests", "limits", "skill"]
+}

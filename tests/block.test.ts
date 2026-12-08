@@ -79,3 +79,23 @@ test('a github.com token never goes to a GitHub Enterprise host', { options: { g
   expect(fetched.some(u => u.includes('ghe.example.com'))).toBe(false)
   expect(ran.some(a => a.join(' ') === 'gh auth token --hostname ghe.example.com')).toBe(true)
 })
+
+test('the token from the plugin settings wins over the environment', { options: { github_token: 'from-settings' } }, async ($, on) => {
+  const auth: string[] = []
+  on('session.start', (_: unknown, e: { cwd: string }) => ({ cwd: e.cwd }))
+  on('command.register', () => ({ value: { command: 'wip' } }))
+  on('env.get', (_: unknown, e: { name: string }) => ({ value: e.name === 'GITHUB_TOKEN' ? 'from-env' : undefined }))
+  on('http.fetch', (_: unknown, e: { init?: { headers?: Record<string, string> } }) => {
+    auth.push(e.init?.headers?.Authorization ?? '')
+    return { value: { status: 200, ok: true, headers: {}, text: prsJson(1) } }
+  })
+  on('clock.every', () => ({ deny: 'no timers in tests' }))
+  on('clock.now', () => ({ value: Date.UTC(2026, 5, 1) }))
+  on('ui.toast', () => ({ value: undefined }))
+  on('tool.call', () => ({ result: {} }))
+
+  await $.session.start({ cwd: '/w', surface: 'terminal', isInteractive: true })
+  await $.tool.call({ tool: 'Bash', command: 'gh pr create --fill' })
+  expect(auth.length > 0).toBe(true)
+  expect(auth.every(a => a === 'Bearer from-settings')).toBe(true)
+})

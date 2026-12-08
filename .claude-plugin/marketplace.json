@@ -12,6 +12,12 @@
       "source": "./",
       "description": "A Claude Code mod and skill against AI fatigue. Before every prompt it shows your Jira tickets and open GitHub PRs / GitLab MRs against the limits you set, blocks a new PR or MR over the limit, and adds a band and a /wip pane.",
       "category": "productivity"
+    },
+    {
+      "name": "anti-ai-fatigue-lite",
+      "source": "./directory",
+      "description": "The skill alone: Claude counts your open tickets and PRs/MRs with the tools your session has and asks \"replace or backlog?\" at the limit. No hooks, no code.",
+      "category": "productivity"
     }
   ]
 }

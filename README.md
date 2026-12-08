@@ -60,6 +60,10 @@ Answer `y` to add the marketplace, pick a scope, then set the options.
 In the desktop app, click + next to the prompt box, then Plugins, Add marketplace
 with `devops01ua/anti-ai-fatigue`, then Add plugin.
 
+The same marketplace has `anti-ai-fatigue-lite`, the skill alone with no hooks and
+no code. It gives Claude the same rules but no live count and no block. Use it
+where mods are not allowed; its files are in `directory/`.
+
 ## Setup
 
 You set the options on install and can change them later in `/config`.
@@ -76,16 +80,54 @@ You set the options on install and can change them later in `/config`.
 | Paused PRs/MRs | empty | `owner/repo#12, group/project!34` |
 | Only under this folder | empty (everywhere) | keeps the plugin to your work folder |
 
-The plugin reads credentials from the environment and does not store them:
+### Credentials
 
-- Jira: `JIRA_EMAIL` and `JIRA_API_TOKEN` (an Atlassian API token).
-- GitHub: `GITHUB_TOKEN` or `GH_TOKEN`, else the token from `gh auth login`. For
-  GitHub Enterprise Server: `GH_ENTERPRISE_TOKEN` or `GITHUB_ENTERPRISE_TOKEN`, else
-  `gh auth token --hostname <host>`. A github.com token is never sent to another host.
-- GitLab: `GITLAB_TOKEN` with the `read_api` scope.
+Give each token in the plugin settings. Claude Code keeps settings marked
+sensitive in secure storage, and the plugin sends each token only to its own host.
+If a setting is empty, the plugin falls back to the environment:
 
-Read-only tokens are enough, because the plugin only reads. It sends tokens only
-over https, and the Jira site and GitHub API URL must use https.
+| Setting | Sent to | Fallback |
+| --- | --- | --- |
+| Jira email and Jira API token | the Jira site | `JIRA_EMAIL`, `JIRA_API_TOKEN` |
+| GitHub token | the GitHub API URL | github.com: `GITHUB_TOKEN` or `GH_TOKEN`; Enterprise Server: `GH_ENTERPRISE_TOKEN` or `GITHUB_ENTERPRISE_TOKEN`; then `gh auth token --hostname <host>` |
+| GitLab token (`read_api`) | the GitLab host | `GITLAB_TOKEN` |
+
+Read-only tokens are enough, because the plugin only reads. The Jira site and the
+GitHub API URL must use https, the GitLab host must be a plain host name, and a
+github.com token is never sent to an Enterprise Server host.
+
+## What it sends and where
+
+The plugin makes GET requests only, over https, to the three hosts you configure:
+
+- Jira site: `GET /rest/api/3/search/jql` with the JQL
+  `assignee = currentUser() AND status in (<your statuses>)`, fields `status` and
+  `duedate`, using basic auth with your email and API token.
+- GitHub API URL (`https://api.github.com` by default): `GET /search/issues` with
+  `is:pr is:open author:@me draft:false`, using your token as a bearer token.
+- GitLab host: `GET /api/v4/merge_requests?state=opened&scope=created_by_me`, using
+  your token in the `PRIVATE-TOKEN` header.
+
+Nothing else leaves your machine. The plugin sends no telemetry and writes
+nothing to these services. A source you leave empty is never contacted.
+
+## Programs it runs
+
+One, and only when no GitHub token is set in the settings or the environment:
+`gh auth token --hostname <host>`, to reuse the login of the GitHub CLI for the
+configured host. If `gh` is not installed, GitHub counts are off.
+
+## What the hooks do
+
+- `session.start`: registers `/wip`, reads the counts, and reads them again every
+  5 minutes.
+- `prompt.submit`: adds one line with the current counts to the context of your
+  prompt. It does not change your text.
+- `tool.call`: looks at every tool call. For a shell command or an MCP tool that
+  opens a PR or MR (the list is under "What it does"), it reads your open PRs/MRs
+  at once and, at or over the limit, denies the call with the list. Every other
+  call passes unchanged; the plugin does not log or keep them.
+- `ui.render`: draws the band above the prompt and the `/wip` pane.
 
 ## How it counts
 

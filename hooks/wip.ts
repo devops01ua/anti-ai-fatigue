@@ -15,6 +15,11 @@ export type Config = {
   gitlabHost: string
   ignore: string[]
   onlyUnder: string
+  /** From userConfig; empty means fall back to the environment. */
+  jiraEmail: string
+  jiraToken: string
+  githubToken: string
+  gitlabToken: string
 }
 
 export const splitList = (s: unknown): string[] =>
@@ -43,6 +48,10 @@ export const parseConfig = (o: Readonly<Record<string, unknown>>): Config => ({
     .replace(/\/+$/, ''),
   ignore: splitList(o.ignore),
   onlyUnder: noSlash(str(o.only_under, '')),
+  jiraEmail: str(o.jira_email, ''),
+  jiraToken: str(o.jira_api_token, ''),
+  githubToken: str(o.github_token, ''),
+  gitlabToken: str(o.gitlab_token, ''),
 })
 
 /** Whether a configured URL uses https; tokens are only ever sent over https. */
